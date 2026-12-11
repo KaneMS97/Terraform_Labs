@@ -72,6 +72,11 @@ data "aws_iam_policy_document" "allow_cloudtrail_access" {
       variable = "aws:SourceArn"
       values   = ["arn:aws:cloudtrail:${data.aws_region.current.region}:${var.account_id}:trail/landing-zone-trail"]
     }
+    condition {
+      test     = "StringEquals"
+      variable = "s3:x-amz-acl"
+      values   = ["bucket-owner-full-control"]
+    }
   }
 }
 resource "aws_cloudwatch_log_group" "cloudtrail_logs" {

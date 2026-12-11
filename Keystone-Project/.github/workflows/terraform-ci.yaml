@@ -1,0 +1,52 @@
+name: Terraform CI & Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Terraform Format & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~> 1.12.0"
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Validate root module
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Validate bootstrap module
+        working-directory: bootstrap
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+  security-scan:
+    name: Checkov IaC Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform
+          output_format: cli
+          soft_fail: false

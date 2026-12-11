@@ -1,3 +1,5 @@
+data "aws_caller_identity" "current" {}
+
 module "vpc" {
   source = "./modules/vpc"
 
@@ -18,7 +20,7 @@ module "iam" {
 
 module "cloudtrail" {
   source      = "./modules/cloudtrail"
-  account_id  = "your-account-id"
+  account_id  = data.aws_caller_identity.current.account_id
   kms_key_arn = module.kms.cloud_trail_kms_key_arn
 }
 

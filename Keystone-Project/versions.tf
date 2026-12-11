@@ -7,6 +7,14 @@ terraform {
       version = "~> 6.0"
     }
   }
+
+  backend "s3" {
+    region       = "eu-west-2"
+    bucket       = "kane-97-tfstate-bucket"
+    key          = "secure-landing-zone/terraform.tfstate"
+    encrypt      = true
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
