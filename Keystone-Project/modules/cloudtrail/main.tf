@@ -1,7 +1,7 @@
 resource "aws_s3_bucket" "cloud_trail_bucket" {
-  # checkov:skip=CKV_AWS_144:Single-region lab environment; cross-region replication omitted to control cost
-  # checkov:skip=CKV2_AWS_62:S3 event notifications not required; CloudTrail streams directly to CloudWatch Logs
-  # checkov:skip=CKV_AWS_18:Dedicated S3 access logging bucket omitted in single-account lab to avoid log-bucket sprawl
+# checkov:skip=CKV_AWS_144:Single-region lab environment; cross-region replication omitted to control cost
+# checkov:skip=CKV2_AWS_62:S3 event notifications not required; CloudTrail streams directly to CloudWatch Logs
+# checkov:skip=CKV_AWS_18:Dedicated S3 access logging bucket omitted in single-account lab to avoid log-bucket sprawl
   bucket = "cloudtrail-bucket-${var.account_id}"
 }
 
@@ -117,6 +117,7 @@ resource "aws_iam_role_policy" "cloudwatch_policy" {
   role   = aws_iam_role.cloudwatch_role.id
 }
 resource "aws_cloudtrail" "landing_zone_trail" {
+  # checkov:skip=CKV_AWS_252:Alerting handled via CloudWatch metric filters and alarms rather than per-delivery CloudTrail SNS notifications
   depends_on                    = [aws_s3_bucket_policy.cloud_trail_s3_policy]
   name                          = "landing-zone-trail"
   s3_bucket_name                = aws_s3_bucket.cloud_trail_bucket.id
