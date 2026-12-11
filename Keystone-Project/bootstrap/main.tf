@@ -8,31 +8,7 @@ terraform {
     }
   }
 }
-resource "aws_s3_bucket" "tfstate" {
-  # checkov:skip=CKV_AWS_144:Single-region bootstrap bucket; cross-region replication omitted to control cost
-  # checkov:skip=CKV_AWS_145:SSE-S3 AES256 used intentionally to avoid recurring CMK cost on bootstrap state bucket
-  # checkov:skip=CKV_AWS_18:S3 access logging omitted on personal bootstrap state bucket
-  # checkov:skip=CKV2_AWS_62:S3 event notifications not required for Terraform state bucket
-  bucket = "kane-97-tfstate-bucket"
 
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-resource "aws_s3_bucket_lifecycle_configuration" "tfstate" {
-  bucket = aws_s3_bucket.tfstate.id
-
-  rule {
-    id     = "abort-incomplete-uploads"
-    status = "Enabled"
-    filter {}
-
-    abort_incomplete_multipart_upload {
-      days_after_initiation = 7
-    }
-  }
-}
 provider "aws" {
   region = "eu-west-2"
 
@@ -45,6 +21,10 @@ provider "aws" {
 }
 
 resource "aws_s3_bucket" "tfstate" {
+  # checkov:skip=CKV_AWS_144:Single-region bootstrap bucket; cross-region replication omitted to control cost
+  # checkov:skip=CKV_AWS_145:SSE-S3 AES256 used intentionally to avoid recurring CMK cost on bootstrap state bucket
+  # checkov:skip=CKV_AWS_18:S3 access logging omitted on personal bootstrap state bucket
+  # checkov:skip=CKV2_AWS_62:S3 event notifications not required for Terraform state bucket
   bucket = "kane-97-tfstate-bucket"
 
   lifecycle {
@@ -77,6 +57,20 @@ resource "aws_s3_bucket_public_access_block" "tfstate" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id
+
+  rule {
+    id     = "abort-incomplete-uploads"
+    status = "Enabled"
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
 }
 
 data "aws_iam_policy_document" "deny_insecure_transport" {
