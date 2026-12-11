@@ -1,6 +1,6 @@
 resource "aws_sns_topic" "sns_alerts" {
-  name = "sns-alerts-topic"
-
+  name              = "sns-alerts-topic"
+  kms_master_key_id = var.kms_key_arn
 }
 
 resource "aws_sns_topic_subscription" "user_updates_email" {

@@ -40,6 +40,7 @@ resource "aws_default_security_group" "default" {
 resource "aws_cloudwatch_log_group" "log_location" {
   name              = "loglocation"
   retention_in_days = 365
+  kms_key_id        = var.kms_key_arn
 }
 
 resource "aws_iam_role" "flow_log_role" {

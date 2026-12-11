@@ -7,6 +7,7 @@ module "vpc" {
   cidr_block    = "10.0.0.0/16"
   public_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
   private_cidrs = ["10.0.3.0/24", "10.0.4.0/24"]
+  kms_key_arn   = module.kms.cloud_trail_kms_key_arn
 
 }
 module "kms" {
@@ -37,4 +38,5 @@ module "alerting" {
   source                    = "./modules/alerting"
   email                     = "example@hotmail.com"
   cloudtrail_log_group_name = module.cloudtrail.log_group_name
+  kms_key_arn               = module.kms.cloud_trail_kms_key_arn
 }

@@ -18,3 +18,8 @@ variable "private_cidrs" {
   description = "Cidr of my private subnet/s"
   type        = list(string)
 }
+
+# modules/vpc/variables.tf
+variable "kms_key_arn" {
+  type = string
+}
