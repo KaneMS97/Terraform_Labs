@@ -3,8 +3,14 @@ name: Terraform CI & Security Scan
 on:
   push:
     branches: [main]
+    paths:
+      - "Keystone-Project/**"
+      - ".github/workflows/terraform-ci.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "Keystone-Project/**"
+      - ".github/workflows/terraform-ci.yml"
 
 permissions:
   contents: read
@@ -23,15 +29,17 @@ jobs:
           terraform_version: "~> 1.12.0"
 
       - name: Check formatting
+        working-directory: Keystone-Project
         run: terraform fmt -check -recursive
 
       - name: Validate root module
+        working-directory: Keystone-Project
         run: |
           terraform init -backend=false
           terraform validate
 
       - name: Validate bootstrap module
-        working-directory: bootstrap
+        working-directory: Keystone-Project/bootstrap
         run: |
           terraform init -backend=false
           terraform validate
@@ -46,7 +54,7 @@ jobs:
       - name: Run Checkov
         uses: bridgecrewio/checkov-action@v12
         with:
-          directory: .
+          directory: Keystone-Project
           framework: terraform
           output_format: cli
           soft_fail: false
