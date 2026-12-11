@@ -34,7 +34,9 @@ resource "aws_flow_log" "main_log" {
   log_destination = aws_cloudwatch_log_group.log_location.arn
 
 }
-
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.vpc.id
+}
 resource "aws_cloudwatch_log_group" "log_location" {
   name              = "loglocation"
   retention_in_days = 365

@@ -6,7 +6,7 @@ resource "aws_iam_account_password_policy" "password_policy" {
   require_symbols                = true
   allow_users_to_change_password = true
   max_password_age               = 90
-  password_reuse_prevention      = 4
+  password_reuse_prevention      = 24
 }
 
 data "aws_iam_policy_document" "mfa_policy" {

@@ -1,4 +1,7 @@
 resource "aws_s3_bucket" "cloud_trail_bucket" {
+  # checkov:skip=CKV_AWS_144:Single-region lab environment; cross-region replication omitted to control cost
+  # checkov:skip=CKV2_AWS_62:S3 event notifications not required; CloudTrail streams directly to CloudWatch Logs
+  # checkov:skip=CKV_AWS_18:Dedicated S3 access logging bucket omitted in single-account lab to avoid log-bucket sprawl
   bucket = "cloudtrail-bucket-${var.account_id}"
 }
 
@@ -123,4 +126,22 @@ resource "aws_cloudtrail" "landing_zone_trail" {
   kms_key_id                    = var.kms_key_arn
   cloud_watch_logs_group_arn    = "${aws_cloudwatch_log_group.cloudtrail_logs.arn}:*"
   cloud_watch_logs_role_arn     = aws_iam_role.cloudwatch_role.arn
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "cloudtrail_lifecycle" {
+  bucket = aws_s3_bucket.cloud_trail_bucket.id
+
+  rule {
+    id     = "cloudtrail-log-retention"
+    status = "Enabled"
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+
+    expiration {
+      days = 365
+    }
+  }
 }
